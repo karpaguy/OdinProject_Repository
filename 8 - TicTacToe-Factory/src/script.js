@@ -19,6 +19,7 @@ function createPlayer({name = "AcessPlayer", marker = "X"}) {
 // Controller && UI
 const GameController = (() => {
     let turnsTaken = 0;
+    let isGameover = false;
     const board = createBoard();
     const players = [createPlayer({name: "playerA", marker: "X"}), createPlayer({name: "playerB", marker: "O"})]
     const winConditions = [
@@ -39,19 +40,20 @@ const GameController = (() => {
     const getActivePlayer = () => activePlayer;
 
     const validateWinner = (player) => {
-        winConditions.forEach(c => {
+        for (c of winConditions) {
             if (board.getPositionValue(c[0]) === player.marker 
             && board.getPositionValue(c[1]) === player.marker 
             && board.getPositionValue(c[2]) === player.marker) {
+                isGameover = true;
                 return true;
             }
-        })
+        }
     }
 
     const playTurn = (player, pos) => {
-        if (board.validatePosition(pos)) { 
+        if (board.validatePosition(pos) && !isGameover) { 
             turnsTaken++;
-            board.markPosition(pos, player.marker); 
+            board.markPosition(pos, player.marker);
             if (validateWinner(player)) {
                 console.log(`${player.name} wins!`);
             } else {
