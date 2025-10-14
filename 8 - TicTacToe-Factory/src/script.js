@@ -8,7 +8,8 @@ function createBoard() {
     return {
         markPosition: (pos, value) => gameboard[pos] = value,
         validatePosition: (pos) => gameboard[pos] === '' ? true : false,
-        viewBoardPos : (pos) => gameboard[pos] 
+        getPositionValue : (pos) => gameboard[pos],
+        getBoard : () => gameboard
     }
 }
 function createPlayer({name = "AcessPlayer", marker = "X"}) {
@@ -39,9 +40,9 @@ const GameController = (() => {
 
     const validateWinner = (player) => {
         winConditions.forEach(c => {
-            if (board.viewBoardPos(c[0]) === player.marker 
-            && board.viewBoardPos(c[1]) === player.marker 
-            && board.viewBoardPos(c[2]) === player.marker) {
+            if (board.getPositionValue(c[0]) === player.marker 
+            && board.getPositionValue(c[1]) === player.marker 
+            && board.getPositionValue(c[2]) === player.marker) {
                 return true;
             }
         })
@@ -58,4 +59,42 @@ const GameController = (() => {
             }
         }
     }
+
+    return {
+        playTurn: playTurn,
+        getActivePlayer: getActivePlayer,
+        returnBoard: board.getBoard()
+    }
+})
+
+const ScreenController = (() => {
+    const game = GameController();
+    const sectionBoard = document.querySelector("section.gameboard");
+
+    const updateScreen = () => {
+        sectionBoard.textContent = "";
+        const board = game.returnBoard
+        const activePlayer = game.getActivePlayer();
+
+        board.forEach((posValue, index) => {
+            const cellDiv = document.createElement("div");
+            cellDiv.classList.add("cell");
+
+            cellDiv.dataset.pos = index;
+            cellDiv.textContent = posValue;
+            
+            cellDiv.addEventListener("click", () => {
+                game.playTurn(activePlayer, cellDiv.dataset.pos);
+                updateScreen()
+            });
+
+            sectionBoard.appendChild(cellDiv);
+        })
+    }
+
+    const resetBoard = () => {
+        
+    }
+
+    updateScreen()
 })()
