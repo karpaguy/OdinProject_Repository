@@ -8,31 +8,41 @@ class Book {
         this.state = state;
     }
 
+    get name() {
+        return this._name;
+    }
+    set name(value) {
+        if (!value || value.trim().length === 0) {
+            throw new Error("Campo nome vazio!");
+        }
+        this._name = value.trim();
+    }
+
+    get author() {
+        return this._author;
+    }
+    set author(value) {
+        if (!value || value.trim().length === 0) {
+            throw new Error("Campo autor vazio!");
+        }
+        this._author = value.trim();
+    } 
+
+    get pages() {
+        return this._pages;
+    }
+    set pages(value) {
+        if (!value || value < 1) {
+            throw new Error("Total de páginas inválido/vazio!")
+        }
+        this._pages = value;
+    }
+
+    // Isso cria uma instância para cada objeto criado, ao invés de compartilhar por prototype, mas resolve o "this losing".
     changeStatus = () => {
         this.state = !this.state;
     }
 }
-
-// function Book(id, name, author, pages, state) {
-//     if (!new.target) {
-//         throw Error("Use o comando 'NEW' para chamar a função.");
-//     }
-//     this.id = id;
-//     this.name = name;
-//     this.author = author;
-//     this.pages = pages;
-//     this.state = state;
-
-//     this.info = function() {
-//         console.log(`${this.name} by ${this.author}, ${this.pages} pages, ${this.state ? "read" : "not read yet"}`);
-//     }
-
-//     this.changeStatus = function() {
-//         this.state = !this.state;
-//     }
-// }
-
-
 
 function createID() {
     return crypto.randomUUID()
@@ -40,16 +50,25 @@ function createID() {
 function addBookToLibrary() {
     event.preventDefault();
 
-    const name = document.querySelector("#bookName").value;
-    const author = document.querySelector("#authorName").value;
-    const pages = document.querySelector("#pagesTotal").value;
-    const state = document.querySelector('input[name="state"]:checked').value;
+    try {
+        const name = document.querySelector("#bookName").value;
+        const author = document.querySelector("#authorName").value;
+        const pages = document.querySelector("#pagesTotal").value;
 
-    const newBook = new Book(createID(), name, author, pages, state);
-    myLibrary.push(newBook);
-    
-    // populateLibrary();
-    insertBookModal.close();
+        const stateInput = document.querySelector('input[name="state"]:checked').value;
+        if (!stateInput) {
+            throw new Error("Selecione se o livro foi lido!");
+        }
+        const state = stateInput.value === "true";
+        
+        const newBook = new Book(createID(), name, author, pages, state);
+        myLibrary.push(newBook);
+        
+        // populateLibrary();
+        insertBookModal.close();
+    } catch (erro) {
+        alert(erro.message);
+    }
 }
 function insertBookHTML(book) {
     const div = document.createElement('div');
@@ -102,7 +121,7 @@ closeModalBtn.addEventListener("click", () => {
 
 const changer = document.querySelector('.changer');
 changer.addEventListener("click", () => {
-    myLibrary[0].name = "A VERY GOOD BOOK";
+    myLibrary[0].name = "A VERY GOOD BOOK"; // Funciona por setter!
     populateLibrary()
 })
 
