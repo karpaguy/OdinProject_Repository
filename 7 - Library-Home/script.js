@@ -1,21 +1,38 @@
-function Book(id, name, author, pages, state) {
-    if (!new.target) {
-        throw Error("Use o comando 'NEW' para chamar a função.");
-    }
-    this.id = id;
-    this.name = name;
-    this.author = author;
-    this.pages = pages;
-    this.state = state;
-
-    this.info = function() {
-        console.log(`${this.name} by ${this.author}, ${this.pages} pages, ${this.state ? "read" : "not read yet"}`);
+class Book {
+    // Não é mais necessári: !new.target. A classe obriga usar new para chamar.
+    constructor(id, name, author, pages, state) {
+        this.id = id;
+        this.name = name;
+        this.author = author;
+        this.pages = pages;
+        this.state = state;
     }
 
-    this.changeStatus = function() {
+    changeStatus = () => {
         this.state = !this.state;
     }
 }
+
+// function Book(id, name, author, pages, state) {
+//     if (!new.target) {
+//         throw Error("Use o comando 'NEW' para chamar a função.");
+//     }
+//     this.id = id;
+//     this.name = name;
+//     this.author = author;
+//     this.pages = pages;
+//     this.state = state;
+
+//     this.info = function() {
+//         console.log(`${this.name} by ${this.author}, ${this.pages} pages, ${this.state ? "read" : "not read yet"}`);
+//     }
+
+//     this.changeStatus = function() {
+//         this.state = !this.state;
+//     }
+// }
+
+
 
 function createID() {
     return crypto.randomUUID()
